@@ -1,6 +1,6 @@
 # serv-UI
 
-Webベースのサーバー管理ツール (現在のバージョン: **v.3.3.0**)。Tailscale内のHTTPS経由でアクセス可能です。
+Webベースのサーバー管理ツール (現在のバージョン: **v.3.6.3**)。Tailscale内のHTTPS経由でアクセス可能です。
 
 ## 機能
 
@@ -16,6 +16,7 @@ Webベースのサーバー管理ツール (現在のバージョン: **v.3.3.0*
 | Disk Manager | パーティションのマウント（一時/永続）・作成・拡張・削除、LVM (VG/LV) の作成・リサイズ・削除。連携アプリ（[hirogura/diskmanager](https://github.com/hirogura/diskmanager)）を未インストールなら確認後にターミナルでインストールし、インストール済みなら別タブで開く |
 | GRUB編集 | GRUBエントリーの一覧・削除、ISOループブートエントリーの追加、GRUB設定バックアップのクリーンアップ、次回起動時のみGRUBメニューを表示。ISOは `/iso` 内のものを検索するほか、WebからUbuntu ISO（releases.ubuntu.com）や任意URLのISOをダウンロード（進捗表示・キャンセル対応）可能。EFIブートエントリーの参考表示もあり |
 | 連携アプリ (selfEx / selfcode / Easy LXD / VM Manager) | 各アプリの導入状態を確認。未インストールの場合は確認ダイアログ表示後にターミナルでインストール、インストール済みならサイトを新しいタブで開く |
+| リモート操作 | [SelfRDP](https://github.com/hirogura/selfrdp.git) の IronRDP WASM クライアントを内蔵。この PC (127.0.0.1:3389) 専用で、ユーザー名・任意パスワード・解像度を指定して接続。表示は「縮小して全体表示」(既定) / 「ウィンドウに合わせる」 / 「原寸大」から選択。方式は自動判定、描画は軽量化固定。接続中は半角/全角・変換・無変換・Ctrl+Alt+Del・Win・Alt+Tab の特殊キーを送信可能。未導入時はターミナルでインストール |
 | バックアップ/復元 | `/iso` 内の Clonezilla Live ISO をループバックブートして無人実行するパーティション単位のバックアップ・復元。ISOのWebダウンロード（進捗・キャンセル対応）にも対応 |
 | Timeshift | rsync/btrfs モードでのスナップショット作成・一覧・削除・復元、除外フォルダ設定、cronによるスケジュール設定（頻度・保持数・メール抑止）。インストールもWebから実施可能 |
 | アプリ/設定 | 各アプリのインストール、Bing壁紙の自動取得・設定、デスクトップショートカットの作成、Ventoy-UI（Webアプリ）の導入・起動、ノートPCの蓋閉じスリープ抑止の設定 |
@@ -45,6 +46,16 @@ Webベースのサーバー管理ツール (現在のバージョン: **v.3.3.0*
 - スケジュールを設定すると cron により自動作成されます（既定は手動作成のみ。頻度・保持数・cronメール送信の有無を設定可能）
 - 復元を実行したあとは、手動で再起動してください（自動再起動はしません）
 - 初回は「セットアップ」から Timeshift 本体をインストールします
+
+### リモート操作 (SelfRDP 内蔵) について
+
+- [SelfRDP](https://github.com/hirogura/selfrdp.git) の IronRDP (Rust → WebAssembly) クライアントと Devolutions Gateway を `/opt/selfrdp` に導入します。インストールは [install-selfrdp-serv.sh](install-selfrdp-serv.sh) が行い、未導入時に画面の「インストール」ボタンからターミナルで実行されます。
+- 接続先は **この PC の 127.0.0.1:3389 固定**です。ホスト名や接続方式は UI に出しません (方式は自動判定、描画は軽量化固定)。表示サイズは「縮小して全体表示」(既定・比率維持で拡大なし) / 「ウィンドウに合わせる」 / 「原寸大」から選べます。解像度・表示サイズの選択はブラウザ内に保持されます。
+- ユーザー名とパスワードはこの PC のログイン情報 (KRDP の認証) です。パスワード欄は任意ですが、KRDP が認証を要求する環境では正しいパスワードが必要です。誤ると `disconnect provider ultimatum` (認証失敗) で切断されます。
+- 「パスワードを保存」をチェックすると、**認証成功後だけ**ブラウザの localStorage に保持します。git リポジトリやサーバー上のファイルには保存しないため `git push` 対象外です (チェックを外して接続すると保存分は削除されます)。
+- **Tailscale Serve の公開ポートは増やしません**。WASM アセットは serv-UI の `/api/remotedesktop/assets/` から、Gateway への RDCleanPath WebSocket は `/ws/remotedesktop/jet` から中継するため、ブラウザは serv-UI と同じ 3355 番だけを見ます。SelfRDP 単体の既定ポート 3375 とも衝突しません。
+- SelfRDP 本体は Gateway `:7171` と制御 API `:7172` のループバックだけで動きます。
+- RDP サーバー (GNOME の「リモートデスクトップ」= KRDP など) がこの PC で待受していないと接続できません。
 
 ### アプリ/設定について
 
@@ -189,7 +200,8 @@ sudo systemctl stop servui
     ├── Timeshift (スナップショット / cronスケジュール)
     ├── apt / gio / cron / systemd-logind (アプリ・壁紙・蓋閉じ設定)
     ├── Tailscale API (serv-UI一括管理 / 連携アプリURL取得)
-    └── WebSocket + PTY (永続ターミナルセッション)
+    ├── WebSocket + PTY (永続ターミナルセッション)
+    └── リモート操作 (SelfRDP 内蔵: WASM 配信 / Gateway WebSocket 中継、公開ポートなし)
 ```
 
 ## 開発
