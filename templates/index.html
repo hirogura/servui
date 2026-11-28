@@ -17,7 +17,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
       </div>
       <div class="logo-info">
-        <span class="logo-text">serv-UI<span class="logo-version">v.3.6.3</span></span>
+        <span class="logo-text">serv-UI<span class="logo-version">v.3.7.3</span></span>
         <span class="logo-hostname" id="sidebar-hostname">...</span>
       </div>
     </div>
@@ -132,6 +132,7 @@
           <div class="stat-value" id="cpu-usage">--</div>
           <div class="stat-bar"><div class="stat-bar-fill" id="cpu-bar"></div></div>
           <div class="stat-detail" id="cpu-temp-detail" style="margin-bottom:0.25rem;font-weight:600;"></div>
+          <div class="stat-detail" id="cpu-model" style="margin-bottom:0.25rem;overflow-wrap:anywhere;"></div>
           <div class="stat-detail" id="cpu-detail"></div>
         </div>
         <div class="stat-card">
@@ -142,6 +143,7 @@
           <div class="stat-value" id="mem-usage">--</div>
           <div class="stat-bar"><div class="stat-bar-fill" id="mem-bar"></div></div>
           <div class="stat-detail" id="mem-detail"></div>
+          <div class="stat-detail" id="mem-type" style="margin-top:0.25rem;overflow-wrap:anywhere;"></div>
         </div>
         <div class="stat-card">
           <div class="stat-label">
@@ -151,6 +153,7 @@
           <div class="stat-value" id="disk-usage">--</div>
           <div class="stat-bar"><div class="stat-bar-fill" id="disk-bar"></div></div>
           <div class="stat-detail" id="disk-detail"></div>
+          <div class="stat-detail" id="disk-type" style="margin-top:0.25rem;overflow-wrap:anywhere;"></div>
         </div>
         <div class="stat-card">
           <div class="stat-label">
@@ -807,6 +810,6 @@
     </section>
   </main>
 
-  <script src="/static/app.js?v=40"></script>
+  <script src="/static/app.js?v=41"></script>
 </body>
 </html>

@@ -257,6 +257,12 @@ async function loadDashboard() {
       }
     }
 
+    // CPUの種類 (/proc/cpuinfo の model name)
+    const cpuModelEl = document.getElementById('cpu-model');
+    if (cpuModelEl) {
+      cpuModelEl.textContent = `CPU: ${data.cpu.model || '--'}`;
+    }
+
     document.getElementById('cpu-detail').textContent =
       `${data.cpu.count_physical}コア | Load: ${data.cpu.load_avg['1min']} / ${data.cpu.load_avg['5min']} / ${data.cpu.load_avg['15min']}`;
 
@@ -269,6 +275,10 @@ async function loadDashboard() {
     const memUsedGB = (data.memory.used / 1073741824).toFixed(1);
     const memTotalGB = (data.memory.total / 1073741824).toFixed(1);
     document.getElementById('mem-detail').textContent = `${memUsedGB} GB / ${memTotalGB} GB`;
+    const memTypeEl = document.getElementById('mem-type');
+    if (memTypeEl) {
+      memTypeEl.textContent = `メモリ: ${data.memory.type || '--'}`;
+    }
 
     // Disk
     const diskPct = data.disk.percent;
@@ -279,6 +289,10 @@ async function loadDashboard() {
     const diskUsedGB = (data.disk.used / 1073741824).toFixed(1);
     const diskTotalGB = (data.disk.total / 1073741824).toFixed(1);
     document.getElementById('disk-detail').textContent = `${diskUsedGB} GB / ${diskTotalGB} GB`;
+    const diskTypeEl = document.getElementById('disk-type');
+    if (diskTypeEl) {
+      diskTypeEl.textContent = `ディスク: ${data.disk.type || '--'}`;
+    }
 
     // System info
     const uptimeH = Math.floor(data.uptime_seconds / 3600);
